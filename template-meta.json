@@ -3,5 +3,6 @@
   "short_name": "Teedy Document Management",
   "description": "Document management: scans read with OCR, full-text search, tags, sharing",
   "category": "Storage",
-  "image": "https://raw.githubusercontent.com/two-workspaces/teedy/main/icon.svg"
+  "image": "https://raw.githubusercontent.com/two-workspaces/teedy/main/icon.svg",
+  "id": "bcb2225e-f560-4b70-afa3-145a3e1e8900"
 }

@@ -6,13 +6,16 @@ import jakarta.servlet.Filter;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.FilterConfig;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.ServletOutputStream;
 import jakarta.servlet.ServletRequest;
 import jakarta.servlet.ServletResponse;
+import jakarta.servlet.WriteListener;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletRequestWrapper;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpServletResponseWrapper;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
@@ -35,6 +38,8 @@ import java.util.concurrent.ConcurrentHashMap;
  *   but it only logs an error when it fails and opens with admin/admin. Here the process stops.
  * - a request that changes something must come from Teedy's own pages (CVE-2024-54851)
  * - after 10 failed sign-ins in 15 minutes an address has to wait; Teedy has no limit
+ * - the answer to a change is sent once it is in the database. Teedy answers first and commits
+ *   after, up to a second later on a busy service, so the next request may not find the document
  * - the session cookie is Secure and SameSite, and the session list shows the visitor's address
  *
  * isShare() is called from BaseResource, which the Dockerfile changes.
@@ -141,6 +146,7 @@ public class Front implements Filter {
             return;
         }
 
+        Held held = new Held();
         chain.doFilter(new HttpServletRequestWrapper(request) {
             @Override
             public String getHeader(String name) {
@@ -158,13 +164,65 @@ public class Front implements Filter {
             public void setHeader(String name, String value) {
                 super.setHeader(name, cookie(name, value, https));
             }
+
+            @Override
+            public ServletOutputStream getOutputStream() throws IOException {
+                return writes ? held : super.getOutputStream();
+            }
+
+            @Override
+            public void flushBuffer() throws IOException {
+                if (!writes) {
+                    super.flushBuffer();
+                }
+            }
+
+            @Override
+            public void sendError(int status) throws IOException {
+                held.bytes.reset();
+                super.sendError(status);
+            }
+
+            @Override
+            public void sendError(int status, String message) throws IOException {
+                held.bytes.reset();
+                super.sendError(status, message);
+            }
         });
+        if (held.bytes.size() > 0) {
+            held.bytes.writeTo(response.getOutputStream());
+        }
 
         if (guarded && (response.getStatus() == 403 || request.getPathInfo().contains("password_lost"))) {
             FAILED.compute(address, (key, old) -> {
                 long now = System.currentTimeMillis();
                 return old == null || now - old[0] > PERIOD ? new long[]{now, 1} : new long[]{old[0], old[1] + 1};
             });
+        }
+    }
+
+    /** Keeps an answer in memory; the answers to changes are a few hundred bytes of JSON. */
+    private static class Held extends ServletOutputStream {
+        private final ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+
+        @Override
+        public void write(int b) {
+            bytes.write(b);
+        }
+
+        @Override
+        public void write(byte[] b, int offset, int length) {
+            bytes.write(b, offset, length);
+        }
+
+        @Override
+        public boolean isReady() {
+            return true;
+        }
+
+        @Override
+        public void setWriteListener(WriteListener listener) {
+            throw new IllegalStateException("not asynchronous");
         }
     }
 
