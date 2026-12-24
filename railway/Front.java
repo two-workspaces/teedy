@@ -64,6 +64,16 @@ public class Front implements Filter {
             System.err.println("railway: the administrator's password could not be set, stopping: " + e);
             Runtime.getRuntime().halt(1);
         }
+        try (Connection db = connect()) {
+            Resume.start(db);
+        } catch (Throwable e) {
+            System.out.println("railway: could not look for files that still have to be read: " + e);
+        }
+    }
+
+    private static Connection connect() throws SQLException {
+        return DriverManager.getConnection(System.getenv("DATABASE_URL"),
+                System.getenv("DATABASE_USER"), System.getenv("DATABASE_PASSWORD"));
     }
 
     private static void admin() throws SQLException {
@@ -71,8 +81,7 @@ public class Front implements Filter {
         if (password == null || password.length() < 12) {
             throw new IllegalStateException("TEEDY_ADMIN_PASSWORD is missing");
         }
-        try (Connection db = DriverManager.getConnection(System.getenv("DATABASE_URL"),
-                System.getenv("DATABASE_USER"), System.getenv("DATABASE_PASSWORD"))) {
+        try (Connection db = connect()) {
             db.setAutoCommit(false);
             run(db, "create table if not exists RAILWAY_STATE (NAME varchar(50) primary key, VALUE varchar(200) not null)");
             String current = one(db, "select USE_PASSWORD_C from T_USER where USE_ID_C = 'admin'");

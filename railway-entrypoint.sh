@@ -28,7 +28,8 @@ else mem=$ram; fi
 # The heap leaves room for Java itself (about 170 MB) and for Tesseract, which reads one page
 # at a time outside the heap (up to about 150 MB for each file being read). Java keeps what it
 # once took, and that is billed, so a service without a limit gets no more than the work needs.
-if [ "$mem" -lt 700 ]; then heap=176 files=1
+lean= # on the smallest size, Java compiles more simply: about 60 MB less at its peak
+if [ "$mem" -lt 700 ]; then heap=176 files=1 lean=-XX:TieredStopAtLevel=1
 elif [ "$mem" -lt 1500 ]; then heap=448 files=1
 else heap=640 files=2; fi
 is_number "${TEEDY_HEAP_MB:-}" && [ "$TEEDY_HEAP_MB" -ge 128 ] && heap=$TEEDY_HEAP_MB
@@ -67,7 +68,7 @@ failed=0
 while :; do
 	boot || { log "the checks ended with code $?"; sleep 5; continue; }
 	started=$SECONDS
-	run java ${TEEDY_JAVA_OPTIONS:-} -Xms64m "-Xmx${heap}m" -XX:+UseSerialGC -XX:MinHeapFreeRatio=10 -XX:MaxHeapFreeRatio=30 \
+	run java $lean ${TEEDY_JAVA_OPTIONS:-} -Xms64m "-Xmx${heap}m" -XX:+UseSerialGC -XX:MinHeapFreeRatio=10 -XX:MaxHeapFreeRatio=30 \
 		"-XX:ActiveProcessorCount=$cpus" -XX:ReservedCodeCacheSize=80m -XX:MaxDirectMemorySize=64m \
 		-Dfile.encoding=UTF-8 -Djava.awt.headless=true "-Drailway.ocr=$files" \
 		-jar /opt/jetty/start.jar "jetty.http.port=$PORT" \

@@ -1,0 +1,15 @@
+#!/bin/bash
+# In front of Tesseract, which reads one page per run. When the service runs out of memory the
+# kernel should end this run, not Teedy, and the page is then read again.
+echo 1000 2>/dev/null >/proc/self/oom_score_adj
+out=$(mktemp)
+trap 'rm -f "$out"' EXIT
+for pause in 3 10 20 0; do
+	/usr/bin/tesseract "$@" >"$out"
+	code=$?
+	[ "$code" = 137 ] || break
+	echo "railway: reading a page took too much memory; trying it again" >/proc/1/fd/1
+	sleep "$pause"
+done
+cat "$out"
+exit "$code"

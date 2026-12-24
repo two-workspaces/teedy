@@ -12,12 +12,13 @@ ADD --checksum=sha256:9372408203cf84130be9bc831a5b7cd57dde974431c5414dd9ddaaa659
 	https://raw.githubusercontent.com/sismics/docs/v1.12/docs-core/src/main/java/com/sismics/docs/core/util/FileUtil.java /src/
 ADD --checksum=sha256:c2236ef208772edd9e669737d00c1151fcb2d14b30a35c84cf0f55e9c919a858 \
 	https://raw.githubusercontent.com/sismics/docs/v1.12/docs-core/src/main/java/com/sismics/docs/core/util/format/ImageFormatHandler.java /src/
-COPY railway/Front.java railway/Boot.java railway/Ocr.java /src/
+COPY railway/*.java /src/
 
 # 1. BaseResource: ?share= is taken for a share only when such a share exists. In 1.12 the value
 #    is used as is, so share=admin opens any document without signing in (CVE-2026-142322).
-# 2. FileProcessingAsyncListener, FileUtil and ImageFormatHandler: text recognition of one file at a time on small
-#    services, with a quarter of the memory per page, and without a 10-second file write per page.
+# 2. FileProcessingAsyncListener, FileUtil and ImageFormatHandler: text recognition of one file at
+#    a time on small services, with a quarter of the memory per page, and without a 10-second file
+#    write per page.
 # 3. web.xml: railway.Front is declared last, so it starts after Teedy's own filters, and mapped
 #    first, so every request passes it first.
 RUN set -eux; \
@@ -47,6 +48,6 @@ RUN set -eux; \
 FROM sismics/docs:v1.12
 COPY --from=build /teedy /app/teedy
 COPY railway/teedy.xml /app/webapps/docs.xml
-COPY --chmod=0755 railway-entrypoint.sh /usr/local/bin/
+COPY --chmod=0755 railway-entrypoint.sh railway/tesseract /usr/local/bin/
 RUN rm /app/webapps/docs.war
 CMD ["railway-entrypoint.sh"]
