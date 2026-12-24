@@ -5,7 +5,7 @@
    "icon": "https://raw.githubusercontent.com/two-workspaces/teedy/main/icon.svg",
    "build": {},
    "source": {
-    "image": "ghcr.io/two-workspaces/teedy:47f269d"
+    "image": "ghcr.io/two-workspaces/teedy:f2ca114"
    },
    "deploy": {
     "startCommand": null,
