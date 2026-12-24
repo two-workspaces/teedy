@@ -26,11 +26,11 @@ elif [ "$ram" -lt 900 ]; then mem=476
 else mem=$ram; fi
 
 # The heap leaves room for Java itself (about 170 MB) and for Tesseract, which reads one page
-# at a time outside the heap (up to about 150 MB for each file being read).
+# at a time outside the heap (up to about 150 MB for each file being read). Java keeps what it
+# once took, and that is billed, so a service without a limit gets no more than the work needs.
 if [ "$mem" -lt 700 ]; then heap=176 files=1
 elif [ "$mem" -lt 1500 ]; then heap=448 files=1
-elif [ "$mem" -lt 3000 ]; then heap=1024 files=2
-else heap=1536 files=2; fi
+else heap=640 files=2; fi
 is_number "${TEEDY_HEAP_MB:-}" && [ "$TEEDY_HEAP_MB" -ge 128 ] && heap=$TEEDY_HEAP_MB
 is_number "${TEEDY_OCR_FILES:-}" && [ "$TEEDY_OCR_FILES" -ge 1 ] && files=$TEEDY_OCR_FILES
 cpus=$(nproc)

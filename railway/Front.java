@@ -146,6 +146,8 @@ public class Front implements Filter {
             return;
         }
 
+        // The only answer to a POST that isn't short: a download of several files, which changes nothing.
+        boolean hold = writes && !String.valueOf(request.getPathInfo()).matches("/+file/+zip/*");
         Held held = new Held();
         chain.doFilter(new HttpServletRequestWrapper(request) {
             @Override
@@ -167,12 +169,12 @@ public class Front implements Filter {
 
             @Override
             public ServletOutputStream getOutputStream() throws IOException {
-                return writes ? held : super.getOutputStream();
+                return hold ? held : super.getOutputStream();
             }
 
             @Override
             public void flushBuffer() throws IOException {
-                if (!writes) {
+                if (!hold) {
                     super.flushBuffer();
                 }
             }
