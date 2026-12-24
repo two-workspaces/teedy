@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<!DOCTYPE Configure PUBLIC "-//Jetty//Configure//EN" "https://www.eclipse.org/jetty/configure_10_0.dtd">
+<!-- Upstream's docs.xml, pointed at the unpacked application. -->
+<Configure class="org.eclipse.jetty.ee11.webapp.WebAppContext">
+  <Set name="contextPath">/</Set>
+  <Set name="war">/app/teedy</Set>
+  <Set name="throwUnavailableOnStartupException">true</Set>
+  <Call class="java.lang.System" name="setProperty">
+    <Arg>docs.home</Arg>
+    <Arg>/data</Arg>
+  </Call>
+</Configure>
