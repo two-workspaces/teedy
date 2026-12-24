@@ -40,7 +40,7 @@
 
 **Storage.** Each user has a quota, set by the administrator. `DOCS_GLOBAL_QUOTA` (bytes) limits everyone together: set it a little below the size of the volume, so uploads stop before the disk is full.
 
-**Memory.** Measured on Railway: at rest Teedy uses about 0.3 to 0.45 GB and Postgres less than 0.1 GB. Teedy runs with a 0.5 GB limit: three five-page scans and three photos of up to 48 megapixels, uploaded together while someone was browsing, were all read and found within 94 seconds. With 1 GB or more it has room to spare for large files. Java takes its share from the service's limit; `TEEDY_HEAP_MB` changes that, and `TEEDY_OCR_FILES` sets how many files are read at once.
+**Memory.** Measured on Railway: at rest Teedy uses about 0.3 to 0.45 GB and Postgres less than 0.1 GB. Teedy runs with a 0.5 GB limit: three five-page scans and three photos of up to 48 megapixels, uploaded together while someone was browsing, were all read and found within 94 seconds. With 1 GB or more it has room to spare for large files; without a limit it stayed at 0.73 GB after the same work. Java takes its share from the service's limit; `TEEDY_HEAP_MB` changes that, and `TEEDY_OCR_FILES` sets how many files are read at once.
 
 **Backups.** Turn on [volume backups](https://docs.railway.com/volumes/backups) for both volumes and restore them together: the keys that decrypt the files are in Postgres.
 
